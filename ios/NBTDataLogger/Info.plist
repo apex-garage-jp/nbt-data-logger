@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>NBT Logger</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>サーキット自動認識とラップタイム計測に位置情報を使います。</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>走行中のラップタイム計測を継続するために位置情報を使います。</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>GoPro HERO8の録画開始・停止にBluetoothを使います。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>NBTから車両データを受信するためにローカルネットワークを使います。</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>bluetooth-central</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>UILaunchStoryboardName</key>
+	<string></string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+</dict>
+</plist>

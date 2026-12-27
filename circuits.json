@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-28",
+  "notes": "start_finish_lineは公開GPS検出ポイントと進行方向から直交線として生成。sectorsは実走ログ校正前のため空。confidence lowは中心座標のみ確認済みでライン位置・向き未確認。",
+  "circuits": [
+    {
+      "id": "tsukuba-tc2000",
+      "name": "筑波サーキット",
+      "layout": "TC2000",
+      "center": [
+        36.15167,
+        139.92139
+      ],
+      "detect_radius_m": 900,
+      "start_finish_line": [
+        [
+          36.150901,
+          139.919372
+        ],
+        [
+          36.150789,
+          139.920026
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 12
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "tsukuba-tc1000",
+      "name": "筑波サーキット",
+      "layout": "TC1000",
+      "center": [
+        36.15167,
+        139.92139
+      ],
+      "detect_radius_m": 900,
+      "start_finish_line": [
+        [
+          36.150161,
+          139.924824
+        ],
+        [
+          36.150327,
+          139.924188
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 198
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "fuji-speedway",
+      "name": "富士スピードウェイ",
+      "layout": "レーシングコース",
+      "center": [
+        35.37167,
+        138.92667
+      ],
+      "detect_radius_m": 1800,
+      "start_finish_line": [
+        [
+          35.374207,
+          138.929731
+        ],
+        [
+          35.373771,
+          138.930119
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 54
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "suzuka",
+      "name": "鈴鹿サーキット",
+      "layout": "国際レーシングコース",
+      "center": [
+        34.843825,
+        136.534392
+      ],
+      "detect_radius_m": 1800,
+      "start_finish_line": [
+        [
+          34.843322,
+          136.540725
+        ],
+        [
+          34.842976,
+          136.540221
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 140
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "okayama",
+      "name": "岡山国際サーキット",
+      "layout": "フルコース",
+      "center": [
+        34.91556,
+        134.22194
+      ],
+      "detect_radius_m": 1300,
+      "start_finish_line": [
+        [
+          34.914281,
+          134.218623
+        ],
+        [
+          34.914319,
+          134.219279
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 356
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "sugo",
+      "name": "スポーツランドSUGO",
+      "layout": "レーシングコース",
+      "center": [
+        38.1423,
+        140.7777
+      ],
+      "detect_radius_m": 1300,
+      "start_finish_line": [
+        [
+          38.142577,
+          140.777744
+        ],
+        [
+          38.142041,
+          140.77766
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 97
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "motegi",
+      "name": "モビリティリゾートもてぎ",
+      "layout": "ロードコース",
+      "center": [
+        36.53333,
+        140.22694
+      ],
+      "detect_radius_m": 1600,
+      "start_finish_line": [
+        [
+          36.532874,
+          140.226433
+        ],
+        [
+          36.533136,
+          140.227021
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 331
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "autopolis",
+      "name": "オートポリス",
+      "layout": "インターナショナルレーシングコース",
+      "center": [
+        33.037441,
+        130.975449
+      ],
+      "detect_radius_m": 1600,
+      "start_finish_line": [
+        [
+          33.037662,
+          130.975634
+        ],
+        [
+          33.03722,
+          130.975264
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 125
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "central",
+      "name": "セントラルサーキット",
+      "layout": "フルコース",
+      "center": [
+        35.024931,
+        134.922386
+      ],
+      "detect_radius_m": 1100,
+      "start_finish_line": [
+        [
+          35.024931,
+          134.922057
+        ],
+        [
+          35.024931,
+          134.922715
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 0
+      },
+      "source": "https://ja.wikipedia.org/wiki/%E3%82%BB%E3%83%B3%E3%83%88%E3%83%A9%E3%83%AB%E3%82%B5%E3%83%BC%E3%82%AD%E3%83%83%E3%83%88",
+      "confidence": "low"
+    },
+    {
+      "id": "sodegaura",
+      "name": "袖ヶ浦フォレストレースウェイ",
+      "layout": "フルコース",
+      "center": [
+        35.394947,
+        140.088008
+      ],
+      "detect_radius_m": 1000,
+      "start_finish_line": [
+        [
+          35.394947,
+          140.087677
+        ],
+        [
+          35.394947,
+          140.088339
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 0
+      },
+      "source": "https://ja.wikipedia.org/wiki/%E8%A2%96%E3%83%B6%E6%B5%A6%E3%83%95%E3%82%A9%E3%83%AC%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E3%82%A6%E3%82%A7%E3%82%A4",
+      "confidence": "low"
+    },
+    {
+      "id": "honjo",
+      "name": "本庄サーキット",
+      "layout": "フルコース",
+      "center": [
+        36.171307,
+        139.109375
+      ],
+      "detect_radius_m": 700,
+      "start_finish_line": [
+        [
+          36.170309,
+          139.106319
+        ],
+        [
+          36.170849,
+          139.106331
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 271
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "nikko",
+      "name": "日光サーキット",
+      "layout": "フルコース",
+      "center": [
+        36.662267,
+        139.862386
+      ],
+      "detect_radius_m": 700,
+      "start_finish_line": [
+        [
+          36.662067,
+          139.862611
+        ],
+        [
+          36.662467,
+          139.862161
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 228
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "ebisu-east",
+      "name": "エビスサーキット",
+      "layout": "東コース",
+      "center": [
+        37.6447,
+        140.3712
+      ],
+      "detect_radius_m": 1000,
+      "start_finish_line": [
+        [
+          37.644064,
+          140.370654
+        ],
+        [
+          37.644564,
+          140.37091
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 292
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "ebisu-west",
+      "name": "エビスサーキット",
+      "layout": "西コース",
+      "center": [
+        37.6447,
+        140.3712
+      ],
+      "detect_radius_m": 1000,
+      "start_finish_line": [
+        [
+          37.640189,
+          140.372249
+        ],
+        [
+          37.639651,
+          140.372285
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 87
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    },
+    {
+      "id": "tokachi",
+      "name": "十勝スピードウェイ",
+      "layout": "グランプリコース",
+      "center": [
+        42.63,
+        143.29167
+      ],
+      "detect_radius_m": 1500,
+      "start_finish_line": [
+        [
+          42.630922,
+          143.292528
+        ],
+        [
+          42.630386,
+          143.292438
+        ]
+      ],
+      "sectors": [],
+      "direction": {
+        "rotation": "clockwise",
+        "heading_deg": 97
+      },
+      "source": "https://www.bizstation.jp/ja/drogger/topics/gps_detect_points.html",
+      "confidence": "medium"
+    }
+  ]
+}
