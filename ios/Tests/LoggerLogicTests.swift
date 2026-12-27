@@ -14,8 +14,14 @@ final class LoggerLogicTests: XCTestCase {
     }
 
     func testCircuitDetectionTC1000() {
-        let location = CLLocation(latitude: 36.1517, longitude: 139.9217)
+        // TC1000スタート/フィニッシュライン中点付近
+        let location = CLLocation(latitude: 36.150244, longitude: 139.924506)
         XCTAssertEqual(Circuits.nearest(to: location)?.id, "tc1000")
+    }
+
+    func testCircuitDetectionHonjo() {
+        let location = CLLocation(latitude: 36.171307, longitude: 139.109375)
+        XCTAssertEqual(Circuits.nearest(to: location)?.id, "honjo")
     }
 
     func testCSVHeader() {
