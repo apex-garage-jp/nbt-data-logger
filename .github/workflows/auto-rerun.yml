@@ -1,0 +1,29 @@
+name: Auto rerun iOS build
+
+on:
+  workflow_run:
+    workflows: ["Build iOS app"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rerun only if no step ever ran (runner acquisition failure)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          steps=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" --jq '[.jobs[].steps[]?] | length')
+          echo "executed steps: ${steps}"
+          if [ "${steps}" -eq 0 ]; then
+            echo "No step ran; treating as runner acquisition failure. Rerunning."
+            gh run rerun "${RUN_ID}" --repo "${GITHUB_REPOSITORY}"
+          else
+            echo "Steps ran, so this is a code/build error. Not rerunning."
+          fi
