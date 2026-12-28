@@ -2,7 +2,9 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = LoggerViewModel()
-    @State private var showingShare = false
+    @State private var showingCSVPicker = false
+    @State private var shareURL: URL?
+    @State private var pendingShareURL: URL?
 
     var body: some View {
         NavigationStack {
@@ -18,10 +20,17 @@ struct ContentView: View {
             }
             .navigationTitle("NBT Data Logger")
             .onAppear { viewModel.startServices() }
-            .sheet(isPresented: $showingShare) {
-                if let url = viewModel.lastCSVURL {
-                    ShareSheet(items: [url])
+            .sheet(isPresented: $showingCSVPicker, onDismiss: {
+                shareURL = pendingShareURL
+                pendingShareURL = nil
+            }) {
+                CSVPickerView(urls: viewModel.savedCSVURLs) { url in
+                    pendingShareURL = url
+                    showingCSVPicker = false
                 }
+            }
+            .sheet(item: $shareURL) { url in
+                ShareSheet(items: [url])
             }
         }
     }
@@ -119,10 +128,11 @@ struct ContentView: View {
             .buttonStyle(.borderedProminent)
             .tint(viewModel.isRecording ? .red : .green)
 
-            if viewModel.lastCSVURL != nil {
-                Button("CSVを共有") { showingShare = true }
-                    .buttonStyle(.bordered)
+            Button("CSVを共有") {
+                viewModel.refreshSavedCSVs()
+                showingCSVPicker = true
             }
+            .buttonStyle(.bordered)
         }
     }
 
@@ -158,4 +168,55 @@ struct ShareSheet: UIViewControllerRepresentable {
         UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+extension URL: Identifiable {
+    public var id: String { absoluteString }
+}
+
+struct CSVPickerView: View {
+    var urls: [URL]
+    var onSelect: (URL) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if urls.isEmpty {
+                    Text("保存済みCSVがありません")
+                        .foregroundStyle(.secondary)
+                } else {
+                    List(urls, id: \.absoluteString) { url in
+                        Button {
+                            onSelect(url)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(url.lastPathComponent)
+                                    .foregroundStyle(.primary)
+                                if let date = modificationDate(of: url) {
+                                    Text(date, style: .date)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    Text(date, style: .time)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("共有するCSVを選択")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func modificationDate(of url: URL) -> Date? {
+        (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+            .contentModificationDate
+    }
 }

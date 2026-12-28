@@ -12,6 +12,7 @@ final class LoggerViewModel: ObservableObject {
     @Published var laps: [LapRecord] = []
     @Published var currentLapMs: Int64 = 0
     @Published var lastCSVURL: URL?
+    @Published var savedCSVURLs: [URL] = []
     @Published var statusText = "待機中"
     @Published var serverURL = "ws://192.168.105.1:8765"
 
@@ -66,12 +67,31 @@ final class LoggerViewModel: ObservableObject {
     }
 
     func startServices() {
+        refreshSavedCSVs()
         locationManager.start()
         webSocket.connect(urlString: serverURL)
         goPro.startScan()
     }
 
     func reconnectNBT() { webSocket.connect(urlString: serverURL) }
+
+    func refreshSavedCSVs() {
+        let documents = FileManager.default
+            .urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: documents,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: [.skipsHiddenFiles])) ?? []
+        savedCSVURLs = files
+            .filter { $0.pathExtension.lowercased() == "csv" }
+            .sorted {
+                let lhs = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?
+                    .contentModificationDate ?? .distantPast
+                let rhs = (try? $1.resourceValues(forKeys: [.contentModificationDateKey]))?
+                    .contentModificationDate ?? .distantPast
+                return lhs > rhs
+            }
+    }
 
     func toggleArm() {
         isArmed.toggle()
@@ -108,6 +128,7 @@ final class LoggerViewModel: ObservableObject {
         goPro.stopRecording()
         do {
             lastCSVURL = try CSVWriter.write(rows: rows, circuitName: circuit?.name ?? "unknown")
+            refreshSavedCSVs()
             statusText = auto ? "自動終了・CSV保存済み" : "CSV保存済み"
         } catch {
             statusText = "CSV保存失敗: \(error.localizedDescription)"
