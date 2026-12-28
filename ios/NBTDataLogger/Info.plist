@@ -2,32 +2,50 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>NBT Logger</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>サーキット自動認識とラップタイム計測に位置情報を使います。</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>走行中のラップタイム計測を継続するために位置情報を使います。</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>GoPro HERO8の録画開始・停止にBluetoothを使います。</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>NBTから車両データを受信するためにローカルネットワークを使います。</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>location</string>
-		<string>bluetooth-central</string>
-	</array>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>UILaunchStoryboardName</key>
-	<string></string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>GoPro HERO8の録画開始・停止にBluetoothを使います。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>NBTから車両データを受信するためにローカルネットワークを使います。</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>走行中のラップタイム計測を継続するために位置情報を使います。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>サーキット自動認識とラップタイム計測に位置情報を使います。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>bluetooth-central</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string></string>
 </dict>
 </plist>
