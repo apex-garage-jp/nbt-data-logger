@@ -1,10 +1,12 @@
 import SwiftUI
+import AudioToolbox
 
 struct ContentView: View {
     @StateObject private var viewModel = LoggerViewModel()
     @State private var showingCSVPicker = false
     @State private var shareURL: URL?
     @State private var pendingShareURL: URL?
+    @State private var lastRpm: Double = 0
 
     var body: some View {
         NavigationStack {
@@ -32,6 +34,46 @@ struct ContentView: View {
             .sheet(item: $shareURL) { url in
                 ShareSheet(items: [url])
             }
+        }
+        .overlay { shiftFlashOverlay }
+        .onChange(of: viewModel.sample.rpm) { _, newValue in
+            let rpm = newValue ?? 0
+            // 6,200rpm到達で短い音、6,500rpm到達で強い音＋振動
+            if lastRpm < 6200 && rpm >= 6200 && rpm < 6500 {
+                AudioServicesPlaySystemSound(1057)
+            }
+            if lastRpm < 6500 && rpm >= 6500 {
+                AudioServicesPlayAlertSound(1005)
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            }
+            lastRpm = rpm
+        }
+    }
+
+    // シフトアップ目安: 6,000rpmで黄色、6,200rpmで橙、6,500rpm以上で赤く点滅
+    private var shiftFlashOverlay: some View {
+        let rpm = viewModel.sample.rpm ?? 0
+        return TimelineView(.periodic(from: .now, by: 0.12)) { context in
+            let phase = Int(context.date.timeIntervalSince1970 / 0.12) % 2 == 0
+            ZStack {
+                if rpm >= 6500 {
+                    Color.red.opacity(phase ? 0.55 : 0.05)
+                    Text("SHIFT")
+                        .font(.system(size: 72, weight: .black))
+                        .foregroundStyle(.white)
+                        .opacity(phase ? 1 : 0.2)
+                } else if rpm >= 6200 {
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(Color.orange, lineWidth: phase ? 28 : 8)
+                        .padding(6)
+                } else if rpm >= 6000 {
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(Color.yellow, lineWidth: 14)
+                        .padding(6)
+                }
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
         }
     }
 
