@@ -106,3 +106,12 @@ raw=bar仮説・全力112=100%）・速度（010D）・水温（0105）・
 事前にiPhoneのBluetooth設定でMX+とペアリングしておくこと。
 標準PIDも含め全項目をDME物理アドレス7E0宛てに統一している
 （ヘッダ切替の遅延回避）。DMEが7E0宛ての標準PIDに答えるかも未検証。
+
+### Veepeak OBDCheck BLE+ 対応（2026-12-29追加、実機未検証）
+
+画面の「Veepeak」ボタンでBLEアダプタにも接続できる。ATコマンド層は
+MX+と共通で、トランスポートだけ差し替えている。Veepeak BLE系は
+一般に GATT service FFF0 / notify FFF1 / write FFF2 のELM327互換
+シリアルとされるが、個体・ファームで異なる可能性があり実機未検証。
+スキャンは名前（VEEPEAK / OBDCheck）で選び、サービスUUIDでは絞らない。
+MX+・Veepeakとも実機接続は未検証。

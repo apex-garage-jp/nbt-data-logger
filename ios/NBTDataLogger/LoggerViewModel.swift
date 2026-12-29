@@ -141,12 +141,12 @@ final class LoggerViewModel: ObservableObject {
 
     func reconnectNBT() { webSocket.connect(urlString: serverURL) }
 
-    func toggleOBDLink() {
-        if obdLink.isConnected {
-            obdLink.disconnect()
-        } else {
-            obdLink.connect()
-        }
+    func connectOBD(_ adapter: OBDLinkClient.Adapter) {
+        obdLink.connect(adapter)
+    }
+
+    func disconnectOBD() {
+        obdLink.disconnect()
     }
 
     func setPolling(enabled: Bool) {

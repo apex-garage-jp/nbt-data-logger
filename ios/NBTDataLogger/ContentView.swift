@@ -90,14 +90,19 @@ struct ContentView: View {
             }
             .font(.caption)
             HStack {
-                Label("OBDLink: \(viewModel.obdLink.statusText)",
+                Label("OBD: \(viewModel.obdLink.statusText)",
                       systemImage: "car")
                     .font(.caption)
                 Spacer()
-                Button(viewModel.obdLink.isConnected ? "切断" : "MX+接続") {
-                    viewModel.toggleOBDLink()
+                if viewModel.obdLink.isActive {
+                    Button("切断") { viewModel.disconnectOBD() }
+                        .buttonStyle(.bordered)
+                } else {
+                    Button("MX+") { viewModel.connectOBD(.mxPlus) }
+                        .buttonStyle(.bordered)
+                    Button("Veepeak") { viewModel.connectOBD(.veepeakBLE) }
+                        .buttonStyle(.bordered)
                 }
-                .buttonStyle(.bordered)
             }
             HStack {
                 TextField("WebSocket URL", text: $viewModel.serverURL)
