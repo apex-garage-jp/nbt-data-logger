@@ -25,7 +25,7 @@ final class LoggerViewModel: ObservableObject {
     private let webSocket = NBTWebSocketClient()
     private let polling = NBTRemotePollingClient()
 
-    private var rows: [LogRow] = []
+    private var csvWriter: CSVStreamWriter?
     private var previousLocation: CLLocation?
     private var lapStartDate: Date?
     private var sectorStartDate: Date?
@@ -143,7 +143,6 @@ final class LoggerViewModel: ObservableObject {
         guard !isRecording else { return }
         isRecording = true
         isArmed = false
-        rows.removeAll()
         laps.removeAll()
         currentSectorTimes.removeAll()
         currentSector = 1
@@ -151,8 +150,10 @@ final class LoggerViewModel: ObservableObject {
         sectorStartDate = nil
         recordingStartDate = Date()
         slowSince = nil
+        csvWriter = try? CSVStreamWriter(circuitName: circuit?.name ?? "unknown")
         goPro.startRecording()
-        statusText = auto ? "自動記録中" : "記録中"
+        statusText = csvWriter == nil ? "CSVファイル作成失敗"
+            : (auto ? "自動記録中" : "記録中")
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor in
@@ -167,13 +168,11 @@ final class LoggerViewModel: ObservableObject {
         isRecording = false
         timer?.invalidate()
         goPro.stopRecording()
-        do {
-            lastCSVURL = try CSVWriter.write(rows: rows, circuitName: circuit?.name ?? "unknown")
-            refreshSavedCSVs()
-            statusText = auto ? "自動終了・CSV保存済み" : "CSV保存済み"
-        } catch {
-            statusText = "CSV保存失敗: \(error.localizedDescription)"
-        }
+        csvWriter?.close()
+        lastCSVURL = csvWriter?.url
+        csvWriter = nil
+        refreshSavedCSVs()
+        statusText = auto ? "自動終了・CSV保存済み" : "CSV保存済み"
     }
 
     private func handle(sample: VehicleSample) {
@@ -181,7 +180,7 @@ final class LoggerViewModel: ObservableObject {
         checkAutoStartStop(speedKmh: sample.speedKmh)
         guard isRecording else { return }
         let location = locationManager.location
-        rows.append(LogRow(
+        csvWriter?.append(LogRow(
             timestampMs: sample.timestampMs ?? Int64(Date().timeIntervalSince1970 * 1000),
             lapNumber: laps.count + 1,
             lapTimeMs: currentLapMs,
