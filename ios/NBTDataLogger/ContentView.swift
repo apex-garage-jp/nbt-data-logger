@@ -90,6 +90,16 @@ struct ContentView: View {
             }
             .font(.caption)
             HStack {
+                Label("OBDLink: \(viewModel.obdLink.statusText)",
+                      systemImage: "car")
+                    .font(.caption)
+                Spacer()
+                Button(viewModel.obdLink.isConnected ? "切断" : "MX+接続") {
+                    viewModel.toggleOBDLink()
+                }
+                .buttonStyle(.bordered)
+            }
+            HStack {
                 TextField("WebSocket URL", text: $viewModel.serverURL)
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()

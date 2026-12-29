@@ -24,6 +24,8 @@
 		000000000000000000000208 /* CSVWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000108; };
 		000000000000000000000109 /* NBTRemotePollingClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NBTRemotePollingClient.swift; sourceTree = "<group>"; };
 		000000000000000000000209 /* NBTRemotePollingClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000109; };
+		000000000000000000000110 /* OBDLinkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OBDLinkClient.swift; sourceTree = "<group>"; };
+		000000000000000000000210 /* OBDLinkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000110; };
 		000000000000000000000300 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		000000000000000000000301 /* NBTDataLogger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NBTDataLogger.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000302 /* NBTDataLogger */ = {
@@ -39,6 +41,7 @@
 				000000000000000000000107,
 				000000000000000000000108,
 				000000000000000000000109,
+				000000000000000000000110,
 				000000000000000000000300,
 			);
 			path = NBTDataLogger;
@@ -57,6 +60,7 @@
 				000000000000000000000207,
 				000000000000000000000208,
 				000000000000000000000209,
+				000000000000000000000210,
 			); runOnlyForDeploymentPostprocessing = 0; };
 		000000000000000000000307 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		000000000000000000000304 /* NBTDataLogger */ = {

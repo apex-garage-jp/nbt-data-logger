@@ -22,6 +22,7 @@ final class LoggerViewModel: ObservableObject {
 
     let locationManager = LocationManager()
     let goPro = GoProBLEManager()
+    let obdLink = OBDLinkClient()
     private let webSocket = NBTWebSocketClient()
     private let polling = NBTRemotePollingClient()
 
@@ -58,14 +59,30 @@ final class LoggerViewModel: ObservableObject {
 
     init() {
         webSocket.onSample = { [weak self] sample in
-            Task { @MainActor in self?.handle(sample: sample) }
+            Task { @MainActor in
+                guard let self else { return }
+                // OBDLink接続中は車両値の主経路をOBD側にし、
+                // WebSocket側の値で上書きしない（ステアリング/G等は残す）
+                var merged = sample
+                if self.obdLink.isConnected {
+                    merged.rpm = self.sample.rpm
+                    merged.acceleratorPercent = self.sample.acceleratorPercent
+                    merged.brakePressureBar = self.sample.brakePressureBar
+                    merged.brakePercent = self.sample.brakePercent
+                    merged.speedKmh = self.sample.speedKmh
+                    merged.coolantC = self.sample.coolantC
+                    merged.oilC = self.sample.oilC
+                }
+                self.handle(sample: merged)
+            }
         }
         webSocket.onStateChange = { [weak self] connected in
             Task { @MainActor in self?.nbtConnected = connected }
         }
         polling.onBrakePressure = { [weak self] _, bar in
             Task { @MainActor in
-                guard let self else { return }
+                // OBDLink接続中はそちらのブレーキ圧を優先（排他）
+                guard let self, !self.obdLink.isConnected else { return }
                 var merged = self.sample
                 merged.brakePressureBar = bar
                 // パーセント表示は全力実測 raw=112 を100%とした目安 (2026-12-29停車実測)
@@ -92,6 +109,27 @@ final class LoggerViewModel: ObservableObject {
         goPro.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        obdLink.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        obdLink.onValues = { [weak self] values in
+            Task { @MainActor in
+                guard let self else { return }
+                var merged = self.sample
+                merged.rpm = values.rpm
+                merged.acceleratorPercent = values.acceleratorPercent
+                merged.brakePressureBar = values.brakePressureBar
+                // パーセント表示は全力実測 raw=112 を100%とした目安
+                merged.brakePercent = values.brakePressureBar.map {
+                    min(max($0 / 112 * 100, 0), 100)
+                }
+                merged.speedKmh = values.speedKmh
+                merged.coolantC = values.coolantC
+                merged.oilC = values.oilC
+                merged.timestampMs = Int64(Date().timeIntervalSince1970 * 1000)
+                self.handle(sample: merged)
+            }
+        }
     }
 
     func startServices() {
@@ -102,6 +140,14 @@ final class LoggerViewModel: ObservableObject {
     }
 
     func reconnectNBT() { webSocket.connect(urlString: serverURL) }
+
+    func toggleOBDLink() {
+        if obdLink.isConnected {
+            obdLink.disconnect()
+        } else {
+            obdLink.connect()
+        }
+    }
 
     func setPolling(enabled: Bool) {
         pollingEnabled = enabled
