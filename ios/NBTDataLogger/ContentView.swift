@@ -36,7 +36,7 @@ struct ContentView: View {
             }
         }
         .overlay { shiftFlashOverlay }
-        .onChange(of: viewModel.sample.rpm) { _, newValue in
+        .onChange(of: viewModel.sample.rpm) { newValue in
             let rpm = newValue ?? 0
             // 6,200rpm到達で短い音、6,500rpm到達で強い音＋振動
             if lastRpm < 6200 && rpm >= 6200 && rpm < 6500 {
