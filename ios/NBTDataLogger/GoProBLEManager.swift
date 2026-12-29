@@ -50,11 +50,33 @@ extension GoProBLEManager: CBCentralManagerDelegate {
                         didDiscover peripheral: CBPeripheral,
                         advertisementData: [String: Any],
                         rssi RSSI: NSNumber) {
+        // 名前がGoPro系でない機器（他人のGoProや同サービス機器）には接続しない
+        let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String)
+            ?? peripheral.name ?? ""
+        guard name.localizedCaseInsensitiveContains("gopro")
+                || name.localizedCaseInsensitiveContains("hero") else { return }
         self.peripheral = peripheral
         peripheral.delegate = self
         central.stopScan()
         central.connect(peripheral, options: nil)
-        statusText = "接続中: \(peripheral.name ?? "GoPro")"
+        statusText = "接続試行中: \(name)"
+        // 10秒で接続できなければ諦めて再検索（接続中のまま固まらない）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            guard let self, !self.isConnected,
+                  let peripheral = self.peripheral else { return }
+            self.central.cancelPeripheralConnection(peripheral)
+            self.peripheral = nil
+            self.startScan()
+        }
+    }
+
+    func centralManager(_ central: CBCentralManager,
+                        didFailToConnect peripheral: CBPeripheral,
+                        error: Error?) {
+        isConnected = false
+        self.peripheral = nil
+        statusText = "接続失敗、再検索中"
+        startScan()
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
@@ -66,7 +88,9 @@ extension GoProBLEManager: CBCentralManagerDelegate {
                         error: Error?) {
         isConnected = false
         commandCharacteristic = nil
-        statusText = "切断"
+        self.peripheral = nil
+        statusText = "切断、再検索中"
+        startScan()
     }
 }
 
