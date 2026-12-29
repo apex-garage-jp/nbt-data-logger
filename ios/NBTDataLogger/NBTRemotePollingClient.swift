@@ -27,14 +27,15 @@ struct S3Record {
         return S3Record(refusedMask: refused, entries: entries)
     }
 
-    /// DSC 29 DBE5: signed 16bit / 10 = bar。拒否・欠測 (timeMs == 0) は nil。
+    /// DME 12 58B7 (1byte) の raw をそのまま bar とみなす。拒否・欠測 (timeMs == 0) は nil。
+    /// 2026-12-29 停車実測: 離す raw=0 / 軽く raw=37 / 全力 raw=112。
+    /// DSC 29 DBE5 は bad-reply で読めなかった。raw=bar (全力112bar) は仮説で未確定。
     func brakePressureBar(channelIndex: Int) -> (nbtTimeMs: Int64, bar: Double)? {
         guard channelIndex >= 0, channelIndex < entries.count else { return nil }
         if refusedMask & (UInt32(1) << UInt32(channelIndex)) != 0 { return nil }
         let entry = entries[channelIndex]
         guard entry.timeMs > 0 else { return nil }
-        let signed = Int16(bitPattern: UInt16(truncatingIfNeeded: entry.raw))
-        return (nbtTimeMs: entry.timeMs, bar: Double(signed) / 10.0)
+        return (nbtTimeMs: entry.timeMs, bar: Double(entry.raw))
     }
 }
 
@@ -45,7 +46,7 @@ final class NBTRemotePollingClient {
     var onBrakeInvalid: (() -> Void)?
     var onStateChange: ((Bool) -> Void)?
 
-    /// channels ファイルで DSC 29 DBE5 を置いた枠 (実験案では index 2)
+    /// channels ファイルで DME 12 58B7 を置いた枠 (index 2)
     var channelIndex = 2
     private var timer: Timer?
     private var lastNbtTimeMs: Int64 = 0

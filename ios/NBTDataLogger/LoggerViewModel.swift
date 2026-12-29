@@ -68,8 +68,8 @@ final class LoggerViewModel: ObservableObject {
                 guard let self else { return }
                 var merged = self.sample
                 merged.brakePressureBar = bar
-                // パーセント表示は90barを100%とした目安（F87 M2の実測上限に合わせた）
-                merged.brakePercent = min(max(bar / 90 * 100, 0), 100)
+                // パーセント表示は全力実測 raw=112 を100%とした目安 (2026-12-29停車実測)
+                merged.brakePercent = min(max(bar / 112 * 100, 0), 100)
                 merged.timestampMs = Int64(Date().timeIntervalSince1970 * 1000)
                 self.handle(sample: merged)
             }
