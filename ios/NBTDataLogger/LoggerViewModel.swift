@@ -15,10 +15,15 @@ final class LoggerViewModel: ObservableObject {
     @Published var savedCSVURLs: [URL] = []
     @Published var statusText = "待機中"
     @Published var serverURL = "ws://192.168.105.1:8765"
+    /// 暫定実験: nbt_remote polling でブレーキ圧だけ受ける
+    @Published var pollingEnabled = false
+    @Published var remoteUser = "admin"
+    @Published var remotePassword = ""
 
     let locationManager = LocationManager()
     let goPro = GoProBLEManager()
     private let webSocket = NBTWebSocketClient()
+    private let polling = NBTRemotePollingClient()
 
     private var rows: [LogRow] = []
     private var previousLocation: CLLocation?
@@ -58,6 +63,29 @@ final class LoggerViewModel: ObservableObject {
         webSocket.onStateChange = { [weak self] connected in
             Task { @MainActor in self?.nbtConnected = connected }
         }
+        polling.onBrakePressure = { [weak self] _, bar in
+            Task { @MainActor in
+                guard let self else { return }
+                var merged = self.sample
+                merged.brakePressureBar = bar
+                // パーセント表示は90barを100%とした目安（F87 M2の実測上限に合わせた）
+                merged.brakePercent = min(max(bar / 90 * 100, 0), 100)
+                merged.timestampMs = Int64(Date().timeIntervalSince1970 * 1000)
+                self.handle(sample: merged)
+            }
+        }
+        polling.onBrakeInvalid = { [weak self] in
+            Task { @MainActor in
+                self?.sample.brakePressureBar = nil
+                self?.sample.brakePercent = nil
+            }
+        }
+        polling.onStateChange = { [weak self] connected in
+            Task { @MainActor in
+                guard let self, self.pollingEnabled else { return }
+                self.nbtConnected = connected
+            }
+        }
         locationManager.onLocation = { [weak self] location in
             Task { @MainActor in self?.handle(location: location) }
         }
@@ -74,6 +102,19 @@ final class LoggerViewModel: ObservableObject {
     }
 
     func reconnectNBT() { webSocket.connect(urlString: serverURL) }
+
+    func setPolling(enabled: Bool) {
+        pollingEnabled = enabled
+        if enabled {
+            polling.start(host: "192.168.105.1",
+                          user: remoteUser, password: remotePassword)
+            statusText = "ブレーキ圧polling中"
+        } else {
+            polling.stop()
+            sample.brakePressureBar = nil
+            statusText = "待機中"
+        }
+    }
 
     func refreshSavedCSVs() {
         let documents = FileManager.default

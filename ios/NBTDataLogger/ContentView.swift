@@ -95,6 +95,16 @@ struct ContentView: View {
                     .autocorrectionDisabled()
                 Button("再接続") { viewModel.reconnectNBT() }
             }
+            HStack {
+                TextField("remote user", text: $viewModel.remoteUser)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                SecureField("remote password", text: $viewModel.remotePassword)
+                    .textFieldStyle(.roundedBorder)
+            }
+            Toggle("ブレーキ圧polling（暫定実験）", isOn: Binding(
+                get: { viewModel.pollingEnabled },
+                set: { viewModel.setPolling(enabled: $0) }))
             Picker("サーキット", selection: $viewModel.circuit) {
                 Text("自動").tag(Circuit?.none)
                 ForEach(Circuits.all) { circuit in
