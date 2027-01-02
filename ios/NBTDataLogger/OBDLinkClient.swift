@@ -3,12 +3,11 @@ import Foundation
 /// OBDアダプタ（OBDLink MX+ / Veepeak OBDCheck BLE+）読み取り専用クライアント。
 /// どちらも実機未検証。トランスポートは OBDTransports.swift 参照。
 ///
-/// ヘッダ方針: 標準PID（010C等）もブレーキ圧（DME宛て 22 58 B7）も
-/// すべてDME物理アドレス 7E0 宛てに統一する。機能アドレス 7DF と
-/// 7E0 を毎回切り替えるとATコマンド2往復分の遅延が毎サイクル乗るため。
-/// 受信フィルタは ATCRA7E8（DMEの返信アドレス）固定。
-/// 標準PIDをDMEが7E0宛てで答えるかは実機未検証（答えなければ
-/// 7DF/7E0切替方式への変更が必要）。
+/// ヘッダ方針: 標準PID（010C等）は機能アドレス 7DF、ブレーキ圧
+/// （DME宛て 22 58 B7）は物理アドレス 7E0。2027-01-02実機（Veepeak）で
+/// 初期化は通るのに7E0宛て標準PIDが全て無応答だったため切替方式に変更。
+/// 受信フィルタは ATCRA7E8（DMEの返信アドレス）固定で、7DF宛てでも
+/// DMEの返信だけを受ける。ヘッダ切替は必要なときだけ行う。
 ///
 /// 書き込み系コマンド（排気バルブ制御等）は実装しない。読み取りのみ。
 final class OBDLinkClient: NSObject, ObservableObject {
@@ -31,6 +30,7 @@ final class OBDLinkClient: NSObject, ObservableObject {
     private var transport: OBDTransport?
     private var pollingTask: Task<Void, Never>?
     private var sessionStarted = false
+    private var currentHeader = "7DF"
 
     // 応答待ち（MainActor上でのみ触る）
     private var receiveBuffer = ""
@@ -107,7 +107,7 @@ final class OBDLinkClient: NSObject, ObservableObject {
             return
         }
         for command in ["ATE0", "ATL0", "ATS0", "ATH0", "ATSP6",
-                        "ATSH7E0", "ATCRA7E8"] {
+                        "ATSH7DF", "ATCRA7E8"] {
             if await sendCommand(command, timeout: 2) == nil {
                 let status = "\(command)に応答なし"
                 disconnect()
@@ -115,6 +115,7 @@ final class OBDLinkClient: NSObject, ObservableObject {
                 return
             }
         }
+        currentHeader = "7DF"
         isConnected = true
         statusText = "接続済み"
 
@@ -131,10 +132,13 @@ final class OBDLinkClient: NSObject, ObservableObject {
             }
             // ブレーキ圧: DME 22 58 B7、raw 0/37/112（離す/軽く/全力、
             // 2026-12-29 NBT経由で実測）。raw=barは仮説で未確定。
-            // OBD経由で同じ値が返るかは実機未検証。
+            // 物理アドレス7E0宛てが必要なためヘッダを切り替えて問い合わせ、
+            // 終わったら標準PID用の7DFに戻す。
+            await setHeader("7E0")
             if let brake = await query("2258B7", prefix: "6258B7", bytes: 1) {
                 store("brake", Double(brake[0]))
             }
+            await setHeader("7DF")
             if cycle % 2 == 0, let speed = await query("010D", prefix: "410D", bytes: 1) {
                 store("speed", Double(speed[0]))
             }
@@ -169,6 +173,14 @@ final class OBDLinkClient: NSObject, ObservableObject {
                          speedKmh: fresh("speed"),
                          coolantC: fresh("coolant"),
                          oilC: fresh("oil")))
+    }
+
+    @MainActor
+    private func setHeader(_ header: String) async {
+        guard header != currentHeader else { return }
+        if await sendCommand("ATSH\(header)", timeout: 2) != nil {
+            currentHeader = header
+        }
     }
 
     // MARK: - コマンド送受信
